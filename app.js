@@ -167,7 +167,7 @@
         const parsed = window.Papa.parse(await resp.text(), { header: true, skipEmptyLines: true });
         if (parseAndClean(parsed.data, 'boxify_customers.csv', 'CSV fetch')) return;
       }
-    } catch (_) {}
+    } catch (_) { }
     if (Array.isArray(window.BOXIFY_DATA) && window.BOXIFY_DATA.length) {
       if (parseAndClean(window.BOXIFY_DATA, 'boxify_customers.csv', 'backup (data.js)')) return;
     }
@@ -267,7 +267,7 @@
       el.onmouseleave = hideTip;
     });
     document.querySelectorAll('[data-kpi-tip]').forEach(el => {
-      el.onmouseenter = () => { try { const d = JSON.parse(el.dataset.kpiTip); showTip(el, d.title, d.sentence, d.rows); } catch (_) {} };
+      el.onmouseenter = () => { try { const d = JSON.parse(el.dataset.kpiTip); showTip(el, d.title, d.sentence, d.rows); } catch (_) { } };
       el.onmouseleave = hideTip;
     });
   }
@@ -335,7 +335,7 @@
     const mk = (id, vals, setObj, fn) => {
       const cnt = new Map(); rows.forEach(r => { const k = fn(r); cnt.set(k, (cnt.get(k) || 0) + 1); });
       const w = document.getElementById(id);
-      w.innerHTML = vals.map(v => `<button class="slicer-chip ${setObj.has(v) ? 'active' : ''}" data-v="${v}" title="${v}: ${cnt.get(v)||0} customers — Click to focus">${v} <span class="chip-count">${cnt.get(v)||0}</span></button>`).join('');
+      w.innerHTML = vals.map(v => `<button class="slicer-chip ${setObj.has(v) ? 'active' : ''}" data-v="${v}" title="${v}: ${cnt.get(v) || 0} customers — Click to focus">${v} <span class="chip-count">${cnt.get(v) || 0}</span></button>`).join('');
       w.querySelectorAll('.slicer-chip').forEach(b => b.onclick = () => toggleSet(setObj, b.dataset.v));
     };
     mk('filter-status-chips', ['Active', 'Churned'], state.filters.status, r => r.Status);
@@ -700,6 +700,19 @@
     };
     document.getElementById('btn-s8-export').onclick = () => exportCSV('boxify_top20_at_risk.csv', getFiltered().filter(r => !r.Churned).map(r => ({ ...r, RiskPct: Math.round((state.model.scoreFn(r) || 0) * 100) })).sort((a, b) => b.RiskPct - a.RiskPct).slice(0, 20));
     document.getElementById('btn-s12-export').onclick = () => exportCSV('boxify_customers_filtered.csv', getFiltered());
+    const dlReportBtn = document.getElementById('btn-s12-download-report');
+    if (dlReportBtn) {
+      dlReportBtn.onclick = () => {
+        const pdfUrl = './Boxify_Customer_Churn_Analysis_Report.pdf';
+        const a = document.createElement('a');
+        a.href = pdfUrl;
+        a.download = 'Boxify_Customer_Churn_Analysis_Report.pdf';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.open(pdfUrl, '_blank', 'noopener');
+      };
+    }
 
     ['rc-plan', 'rc-eng', 'rc-tenure', 'rc-age'].forEach(id => document.getElementById(id).oninput = updateRiskChecker);
 
@@ -738,7 +751,7 @@
       fc.setOption(src.getOption(), true); setTimeout(() => fc.resize(), 80);
     });
     document.getElementById('btn-print').onclick = () => window.print();
-    document.getElementById('btn-fullscreen').onclick = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); else document.exitFullscreen().catch(() => {}); };
+    document.getElementById('btn-fullscreen').onclick = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => { }); else document.exitFullscreen().catch(() => { }); };
 
     const TOUR = [
       { t: '1. Plain-English Story Panels', d: 'Slides 4–9 show charts on the left and a plain-English Story Panel on the right that updates with every filter.' },
